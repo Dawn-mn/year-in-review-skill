@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>$title · $year</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#103d50;--sun:#dc4a26;--paper:#faf5e7;--line:#123e5038;--song:"Noto Serif SC","Songti SC",STSong,serif}
+body{max-width:1620px;margin:auto;padding:0 6vw;color:var(--ink);background:var(--paper);font:17px/1.85 "Microsoft YaHei",system-ui,sans-serif}
+header,footer,nav,button,.buttons{display:flex;align-items:center;gap:18px}
+header,footer{justify-content:space-between;min-height:82px;font-weight:650;font-size:14px;letter-spacing:.1em}
+header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line)}
+b{font:italic bold 23px Georgia;letter-spacing:0;color:var(--sun)}
+button,a{color:inherit;cursor:pointer;background:none;font:inherit;text-decoration:none}
+button{padding:9px 20px;border-radius:3em;border:1px solid var(--line);justify-content:center}
+button:hover,a:hover{color:var(--sun)}button:disabled{opacity:.35;cursor:default}
+#forward{background:var(--ink);color:var(--paper)}#forward:hover{background:var(--sun)}
+section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;min-height:calc(100svh - 164px);padding:5vh 1vw}
+section[hidden]{display:none}section:nth-child(even) figure{order:-1}
+section>div{min-width:0;overflow-wrap:anywhere}
+h1{font:900 clamp(2.4rem,5.1vw,5.6rem)/1.28 var(--song);margin:.28em 0 .42em;text-wrap:balance;letter-spacing:-.035em}
+section:first-child h1{font-size:clamp(2.5rem,5.7vw,6.1rem)}
+p{font-size:clamp(1rem,1.34vw,1.45rem);margin:.6em 0;max-width:29em;text-wrap:pretty}
+em{display:inline-block;color:var(--sun);font:italic bold clamp(1.65rem,3vw,3rem)/1.3 Georgia,var(--song)}
+aside{padding:1.2em 0 0;border-top:1px dashed var(--line);margin-top:1.6em;font:600 16px/1.8 var(--song)}
+figure{margin:0;text-align:center}svg,img{width:100%;max-height:64vh;object-fit:contain;display:block;margin:auto}
+dialog{padding:24px clamp(20px,4vw,48px);border:0;background:var(--paper);color:var(--ink);width:min(92vw,660px);max-height:82svh}
+dialog::backdrop{background:#08293399}dialog a{display:flex;gap:20px;border-bottom:1px solid var(--line);padding:12px 2px;overflow-wrap:anywhere}i{color:var(--sun)}dialog button{margin-left:auto}
+@media(max-width:760px){header,footer{min-height:66px;font-size:13px;gap:8px}.buttons,nav{gap:8px}button{padding:7px 13px}
+section{grid-template-columns:1fr;gap:2vh;align-content:center;padding:3vh 0;min-height:calc(100svh - 132px)}
+figure{order:-1}svg,img{max-height:36svh} h1,section:first-child h1{font-size:clamp(2rem,8.5vw,3.3rem)}section>div{padding:0 2vw}p{max-width:none}b{font-size:19px}nav span{display:none}}
+@media print{@page{size:A4 landscape;margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{padding:0;background:var(--paper)}
+header,footer,dialog,dialog[open]{display:none}section,section[hidden]{display:grid;min-height:209mm;break-after:page;grid-template-columns:1fr 1fr;padding:15mm;gap:13mm}section:last-child{break-after:auto}h1,section:first-child h1{font-size:37pt}p{font-size:14pt}svg,img{max-height:158mm}}
+</style></head>
+<body>
+<header><a href="#p0">✦　时 光 年 鉴</a><nav><span>$year</span><button id="index">目 录</button></nav></header>
+<main>$pages</main>
+<footer><div aria-live="polite"><b id="num">01</b>　/　<span id="count"></span></div><div class="buttons"><button id="back">上一页</button><button id="forward">翻开年鉴</button></div></footer>
+<dialog aria-label="目录"><button id="close">关闭</button>$links</dialog>
+<script>
+const pages=Array.from(document.querySelectorAll('section')), el=id=>document.getElementById(id);
+const pop=document.querySelector('dialog'),last=pages.length-1;let at=0;
+function show(){
+ at=pages.findIndex(p=>'#'+p.id===location.hash);if(at<0)at=0;
+ pages.forEach((p,i)=>p.hidden=i!==at);
+ el('num').textContent=String(at+1).padStart(2,'0');el('count').textContent=pages.length;
+ el('back').disabled=at===0;el('forward').textContent=!at?'翻开年鉴':at===last?'回到封面':'下一页';
+ window.scrollTo(0,0);
+}
+function move(n){if(n>=0&&n<=last)location.hash='p'+n}
+el('index').onclick=()=>pop.showModal();el('close').onclick=()=>pop.close();
+pop.addEventListener('click',e=>{if(e.target.closest('a'))pop.close()});
+el('back').onclick=()=>move(at-1);el('forward').onclick=()=>move(at===last?0:at+1);
+window.addEventListener('hashchange',show);
+window.addEventListener('keydown',e=>{if(pop.open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(at+1);if(e.key==='ArrowLeft')move(at-1)});
+let point;
+window.addEventListener('touchstart',e=>point=e.touches.length===1&&!pop.open?e.touches[0]:null,{passive:true});
+window.addEventListener('touchend',e=>{if(!point||pop.open)return;
+ const dx=e.changedTouches[0].clientX-point.clientX,dy=e.changedTouches[0].clientY-point.clientY;
+ if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy))move(at+(dx>0?-1:1));point=null;
+},{passive:true});show();
+</script></body></html>

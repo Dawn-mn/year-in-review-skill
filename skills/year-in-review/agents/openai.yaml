@@ -1,0 +1,4 @@
+interface:
+  display_name: "时光年鉴"
+  short_description: "把授权的经历、笔记与作品编成有插画、有来源的交互式年度回顾"
+  default_prompt: "用 $year-in-review 把我指定的笔记做成一份可离线翻阅的年度回顾。"

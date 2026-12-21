@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.DS_Store
+*.log
+*.pdf
+*.html
+!skills/year-in-review/assets/book.html
+private/
+output/
+*.zip
